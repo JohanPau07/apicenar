@@ -1,0 +1,56 @@
+paths:
+  /api/commerce-types:
+    get:
+      tags: [Commerce Catalog]
+      summary: Tipos de comercio activos para el home (Client)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/search'
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [name, createdAt] }
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado (nombre e icono) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/commerce:
+    get:
+      tags: [Commerce Catalog]
+      summary: Comercios activos por tipo, con buscador e isFavorite (Client)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: commerceTypeId
+          schema: { type: string }
+        - $ref: '#/components/parameters/search'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [name, createdAt] }
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: 'Listado paginado (pagination.totalItems = cantidad de comercios)' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/commerce/{commerceId}/catalog:
+    get:
+      tags: [Commerce Catalog]
+      summary: Catálogo del comercio agrupado por categorías (Client)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: commerceId
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Comercio y sus categorías con productos activos }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }

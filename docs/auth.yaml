@@ -1,0 +1,144 @@
+paths:
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login con username o email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userNameOrEmail, password]
+              properties:
+                userNameOrEmail: { type: string, example: admin }
+                password: { type: string, example: Admin123! }
+      responses:
+        '200': { description: Autenticación exitosa (token, expiresAt y user) }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/auth/register-client:
+    post:
+      tags: [Auth]
+      summary: Registrar cliente (se crea inactivo)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/RegisterUser' }
+      responses:
+        '201': { description: Cliente registrado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/auth/register-delivery:
+    post:
+      tags: [Auth]
+      summary: Registrar delivery (se crea inactivo y disponible)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/RegisterUser' }
+      responses:
+        '201': { description: Delivery registrado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/auth/register-commerce:
+    post:
+      tags: [Auth]
+      summary: Registrar comercio (usuario + perfil de comercio, inactivo)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [userName, email, password, confirmPassword, name, phone, openingTime, closingTime, commerceTypeId, logo]
+              properties:
+                userName: { type: string }
+                email: { type: string }
+                password: { type: string }
+                confirmPassword: { type: string }
+                name: { type: string }
+                description: { type: string }
+                phone: { type: string }
+                openingTime: { type: string, example: '08:00' }
+                closingTime: { type: string, example: '22:00' }
+                commerceTypeId: { type: string }
+                logo: { type: string, format: binary }
+      responses:
+        '201': { description: Comercio registrado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/auth/confirm-email:
+    post:
+      tags: [Auth]
+      summary: Confirmar cuenta con el token de activación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '200': { description: Cuenta confirmada }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Solicitar recuperación de contraseña
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userNameOrEmail]
+              properties:
+                userNameOrEmail: { type: string }
+      responses:
+        '200': { description: Si el usuario existe, se envía el correo }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Restablecer contraseña con el token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password, confirmPassword]
+              properties:
+                token: { type: string }
+                password: { type: string }
+                confirmPassword: { type: string }
+      responses:
+        '200': { description: Contraseña actualizada }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+components:
+  schemas:
+    RegisterUser:
+      type: object
+      required: [firstName, lastName, userName, email, password, confirmPassword, phone, profileImage]
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        userName: { type: string }
+        email: { type: string }
+        password: { type: string }
+        confirmPassword: { type: string }
+        phone: { type: string }
+        profileImage: { type: string, format: binary }

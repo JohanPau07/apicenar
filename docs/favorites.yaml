@@ -1,0 +1,52 @@
+paths:
+  /api/favorites:
+    get:
+      tags: [Favorites]
+      summary: Listar mis comercios favoritos (Client)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/search'
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Favorites]
+      summary: Agregar comercio a favoritos (Client)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commerceId]
+              properties:
+                commerceId: { type: string }
+      responses:
+        '201': { description: Favorito agregado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/favorites/{commerceId}:
+    delete:
+      tags: [Favorites]
+      summary: Quitar comercio de favoritos (Client)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: commerceId
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Eliminado de favoritos }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }

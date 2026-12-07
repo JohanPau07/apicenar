@@ -1,0 +1,175 @@
+paths:
+  /api/admin/dashboard:
+    get:
+      tags: [Admin Dashboard]
+      summary: Métricas del dashboard del administrador
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: 'Pedidos (total y hoy), comercios, clientes y deliveries activos/inactivos, total de productos' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/users/clients:
+    get:
+      tags: [Admin Users]
+      summary: Listar clientes (con cantidad de pedidos)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/search'
+        - $ref: '#/components/parameters/isActive'
+        - $ref: '#/components/parameters/userSortBy'
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/users/deliveries:
+    get:
+      tags: [Admin Users]
+      summary: Listar deliveries (con cantidad de pedidos entregados)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/search'
+        - $ref: '#/components/parameters/isActive'
+        - in: query
+          name: isAvailable
+          schema: { type: string, enum: ['true', 'false'] }
+        - $ref: '#/components/parameters/userSortBy'
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/users/commerces:
+    get:
+      tags: [Admin Users]
+      summary: Listar comercios (con cantidad de pedidos)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/search'
+        - $ref: '#/components/parameters/isActive'
+        - in: query
+          name: commerceTypeId
+          schema: { type: string }
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [name, openingTime, closingTime, isActive, createdAt] }
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: 'Listado paginado (id = id del usuario, para cambiar su estado)' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/users/admins:
+    get:
+      tags: [Admin Users]
+      summary: Listar administradores
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/search'
+        - $ref: '#/components/parameters/isActive'
+        - $ref: '#/components/parameters/userSortBy'
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado (incluye isDefault y canEdit) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin Users]
+      summary: Crear administrador
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [firstName, lastName, userName, email, password, confirmPassword, phone]
+              properties:
+                firstName: { type: string, example: Juan }
+                lastName: { type: string, example: Pérez }
+                userName: { type: string, example: juan.admin }
+                email: { type: string, example: juan.admin@apicenar.com }
+                password: { type: string, example: P@ssw0rd! }
+                confirmPassword: { type: string, example: P@ssw0rd! }
+                phone: { type: string, example: '8090000000' }
+      responses:
+        '201': { description: Administrador creado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/users/admins/{id}:
+    put:
+      tags: [Admin Users]
+      summary: Actualizar administrador (no el propio ni el admin por defecto)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [firstName, lastName, userName, email, phone]
+              properties:
+                firstName: { type: string }
+                lastName: { type: string }
+                userName: { type: string }
+                email: { type: string }
+                phone: { type: string }
+                password: { type: string, description: Opcional }
+                confirmPassword: { type: string, description: Requerido si envías password }
+      responses:
+        '200': { description: Administrador actualizado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/users/{id}/status:
+    patch:
+      tags: [Admin Users]
+      summary: Activar o inactivar un usuario (no el propio ni el admin por defecto)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              properties:
+                isActive: { type: boolean, example: true }
+      responses:
+        '200': { description: Estado actualizado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  parameters:
+    isActive:
+      in: query
+      name: isActive
+      schema: { type: string, enum: ['true', 'false'] }
+    userSortBy:
+      in: query
+      name: sortBy
+      schema: { type: string, enum: [firstName, lastName, userName, email, isActive, createdAt] }

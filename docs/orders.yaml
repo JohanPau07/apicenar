@@ -1,0 +1,157 @@
+paths:
+  /api/orders:
+    post:
+      tags: [Orders]
+      summary: Crear pedido (Client) - calcula subtotal, ITBIS y total
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [addressId, items]
+              properties:
+                addressId: { type: string }
+                items:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [productId, quantity]
+                    properties:
+                      productId: { type: string }
+                      quantity: { type: integer, example: 2 }
+      responses:
+        '201': { description: Pedido creado en estado Pending }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders/my-orders:
+    get:
+      tags: [Orders]
+      summary: Listar mis pedidos (Client)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/orderStatus'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/orderSortBy'
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders/my-orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Detalle de mi pedido (Client)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { description: Detalle del pedido }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders/commerce:
+    get:
+      tags: [Orders]
+      summary: Listar pedidos del comercio, del más reciente al más antiguo (Commerce)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/orderStatus'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/orderSortBy'
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders/commerce/{id}:
+    get:
+      tags: [Orders]
+      summary: Detalle de pedido del comercio, con canAssignDelivery (Commerce)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { description: Detalle del pedido }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders/{id}/assign-delivery:
+    patch:
+      tags: [Orders]
+      summary: Asignar automáticamente el primer delivery disponible (Commerce)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { description: Pedido InProgress y delivery ocupado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders/delivery:
+    get:
+      tags: [Orders]
+      summary: Listar pedidos asignados (Delivery)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/orderStatus'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/orderSortBy'
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders/delivery/{id}:
+    get:
+      tags: [Orders]
+      summary: Detalle de pedido asignado; dirección solo si está InProgress (Delivery)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { description: Detalle del pedido }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/orders/{id}/complete:
+    patch:
+      tags: [Orders]
+      summary: Completar pedido y liberar al delivery (Delivery)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200': { description: Pedido completado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  parameters:
+    orderStatus:
+      in: query
+      name: status
+      schema: { type: string, enum: [Pending, InProgress, Completed] }
+    orderSortBy:
+      in: query
+      name: sortBy
+      schema: { type: string, enum: [createdAt, total, status] }

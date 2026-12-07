@@ -1,0 +1,99 @@
+paths:
+  /api/products:
+    get:
+      tags: [Products]
+      summary: Listar mis productos (Commerce)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/search'
+        - in: query
+          name: categoryId
+          schema: { type: string }
+        - in: query
+          name: isActive
+          schema: { type: string, enum: ['true', 'false'] }
+        - in: query
+          name: minPrice
+          schema: { type: number }
+        - in: query
+          name: maxPrice
+          schema: { type: number }
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [name, price, createdAt] }
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Products]
+      summary: Crear producto (Commerce, imagen requerida)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, description, price, categoryId, image]
+              properties:
+                name: { type: string, example: Pizza pepperoni }
+                description: { type: string, example: Pizza mediana }
+                price: { type: number, example: 450 }
+                categoryId: { type: string }
+                image: { type: string, format: binary }
+      responses:
+        '201': { description: Producto creado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/products/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Products]
+      summary: Obtener producto por id (Commerce)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Producto }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Products]
+      summary: Actualizar producto (Commerce, imagen opcional)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, description, price, categoryId]
+              properties:
+                name: { type: string }
+                description: { type: string }
+                price: { type: number }
+                categoryId: { type: string }
+                isActive: { type: string, enum: ['true', 'false'] }
+                image: { type: string, format: binary }
+      responses:
+        '200': { description: Producto actualizado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Products]
+      summary: Eliminar producto (Commerce)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Eliminado }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }

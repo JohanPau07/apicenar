@@ -1,0 +1,40 @@
+{
+  "name": "appcenar",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+
+  "scripts": {
+  "dev": "cross-env NODE_ENV=development nodemon app.js",
+  "qa": "cross-env NODE_ENV=qa nodemon app.js",
+  "start": "cross-env NODE_ENV=qa node app.js"
+},
+
+"nodemonConfig": {
+  "ext": "js,json,yaml"
+},
+
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.2",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.3",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

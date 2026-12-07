@@ -1,0 +1,36 @@
+paths:
+  /api/account/me:
+    get:
+      tags: [Account]
+      summary: Obtener el perfil del usuario autenticado
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Perfil (incluye commerce si es Commerce e isAvailable si es Delivery) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Account]
+      summary: Actualizar el perfil del usuario autenticado según su rol
+      description: |
+        Client / Delivery: firstName, lastName, phone, profileImage.
+        Commerce: email, phone, openingTime, closingTime, logo.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                firstName: { type: string }
+                lastName: { type: string }
+                phone: { type: string }
+                profileImage: { type: string, format: binary }
+                email: { type: string }
+                openingTime: { type: string, example: '08:00' }
+                closingTime: { type: string, example: '22:00' }
+                logo: { type: string, format: binary }
+      responses:
+        '200': { description: Perfil actualizado }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }

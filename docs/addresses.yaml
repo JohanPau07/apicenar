@@ -1,0 +1,84 @@
+paths:
+  /api/addresses:
+    get:
+      tags: [Addresses]
+      summary: Listar mis direcciones (Client)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - $ref: '#/components/parameters/search'
+        - in: query
+          name: city
+          schema: { type: string }
+        - in: query
+          name: sortBy
+          schema: { type: string, enum: [label, city, sector, createdAt] }
+        - $ref: '#/components/parameters/sortDirection'
+      responses:
+        '200': { description: Listado paginado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Addresses]
+      summary: Crear dirección (Client)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddressInput' }
+      responses:
+        '201': { description: Dirección creada }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/addresses/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Addresses]
+      summary: Obtener mi dirección por id (Client)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Dirección }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Addresses]
+      summary: Actualizar mi dirección (Client)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AddressInput' }
+      responses:
+        '200': { description: Dirección actualizada }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Addresses]
+      summary: Eliminar mi dirección (Client)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Eliminada }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  schemas:
+    AddressInput:
+      type: object
+      required: [label, street, sector, city, reference]
+      properties:
+        label: { type: string, example: Casa }
+        street: { type: string, example: 'Calle 27 #10' }
+        sector: { type: string, example: Mirador Norte }
+        city: { type: string, example: Santo Domingo }
+        reference: { type: string, example: Apt 3B }
